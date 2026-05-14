@@ -1,0 +1,65 @@
+**Best Order**
+- If you want to turn this into a different system, edit it in this order: `database -> models -> controllers -> routes -> views -> navigation/dashboard -> validation/business rules -> tests -> cleanup`.
+- That order is safest because the UI depends on routes/controllers, and controllers depend on models/database.
+
+**Step 1: Change The Data Design**
+- Start with migrations in [0001_01_01_000000_create_users_table.php](file:///c:/xampp/htdocs/rice-system/database/migrations/0001_01_01_000000_create_users_table.php), [2026_05_14_132936_create_rice_menus_table.php](file:///c:/xampp/htdocs/rice-system/database/migrations/2026_05_14_132936_create_rice_menus_table.php), [2026_05_14_135914_create_orders_table.php](file:///c:/xampp/htdocs/rice-system/database/migrations/2026_05_14_135914_create_orders_table.php), and [2026_05_14_150000_create_payments_table.php](file:///c:/xampp/htdocs/rice-system/database/migrations/2026_05_14_150000_create_payments_table.php).
+- If the new project is not about rice, replace tables/fields like `rice_menus`, `price_per_kg`, `stock`, `orders`, and `payments` with the new business terms first.
+- If user roles are needed, add them here too, usually in `users` table with something like `role` or `is_admin`.
+
+**Step 2: Update The Models**
+- After the schema, update [RiceMenu.php](file:///c:/xampp/htdocs/rice-system/app/Models/RiceMenu.php), [Order.php](file:///c:/xampp/htdocs/rice-system/app/Models/Order.php), [Payment.php](file:///c:/xampp/htdocs/rice-system/app/Models/Payment.php), and [User.php](file:///c:/xampp/htdocs/rice-system/app/Models/User.php).
+- Change `$fillable`, relationships, casts, and any domain-specific names.
+- If you rename entities, do it here early so the rest of the app stays consistent.
+
+**Step 3: Update Business Logic**
+- Edit controllers next: [DashboardController.php](file:///c:/xampp/htdocs/rice-system/app/Http/Controllers/DashboardController.php), [RiceMenuController.php](file:///c:/xampp/htdocs/rice-system/app/Http/Controllers/RiceMenuController.php), [OrderController.php](file:///c:/xampp/htdocs/rice-system/app/Http/Controllers/OrderController.php), and [PaymentController.php](file:///c:/xampp/htdocs/rice-system/app/Http/Controllers/PaymentController.php).
+- This is where you replace current rules like stock deduction, total cost computation, payment logic, and dashboard counts.
+- If the new project has different workflows, this is usually the biggest edit.
+
+**Step 4: Fix Routes**
+- Then update [web.php](file:///c:/xampp/htdocs/rice-system/routes/web.php) and, if needed, [auth.php](file:///c:/xampp/htdocs/rice-system/routes/auth.php).
+- Rename route groups and resource names only after the controllers/models are settled.
+- If the new system has no payments or no orders, remove those routes here.
+
+**Step 5: Replace The UI**
+- Update shared layout first in [app.blade.php](file:///c:/xampp/htdocs/rice-system/resources/views/layouts/app.blade.php) and [navigation.blade.php](file:///c:/xampp/htdocs/rice-system/resources/views/layouts/navigation.blade.php).
+- Then change the main pages: [dashboard.blade.php](file:///c:/xampp/htdocs/rice-system/resources/views/dashboard.blade.php), [rice/index.blade.php](file:///c:/xampp/htdocs/rice-system/resources/views/rice/index.blade.php), [rice/create.blade.php](file:///c:/xampp/htdocs/rice-system/resources/views/rice/create.blade.php), [rice/edit.blade.php](file:///c:/xampp/htdocs/rice-system/resources/views/rice/edit.blade.php), [orders/index.blade.php](file:///c:/xampp/htdocs/rice-system/resources/views/orders/index.blade.php), [orders/create.blade.php](file:///c:/xampp/htdocs/rice-system/resources/views/orders/create.blade.php), [orders/show.blade.php](file:///c:/xampp/htdocs/rice-system/resources/views/orders/show.blade.php), [payments/index.blade.php](file:///c:/xampp/htdocs/rice-system/resources/views/payments/index.blade.php), and [payments/create.blade.php](file:///c:/xampp/htdocs/rice-system/resources/views/payments/create.blade.php).
+- Also replace the starter landing page in [welcome.blade.php](file:///c:/xampp/htdocs/rice-system/resources/views/welcome.blade.php) if the new project needs its own homepage.
+
+**Step 6: Adjust Auth And Access**
+- If the new project needs different login behavior, update [AuthenticatedSessionController.php](file:///c:/xampp/htdocs/rice-system/app/Http/Controllers/Auth/AuthenticatedSessionController.php), [LoginRequest.php](file:///c:/xampp/htdocs/rice-system/app/Http/Requests/Auth/LoginRequest.php), and [RegisteredUserController.php](file:///c:/xampp/htdocs/rice-system/app/Http/Controllers/Auth/RegisteredUserController.php).
+- If you want admin-only access, this is where you add middleware, role checks, or policies.
+
+**Step 7: Update Tests**
+- After the app structure is stable, update or replace tests in [OrderPaymentFlowTest.php](file:///c:/xampp/htdocs/rice-system/tests/Feature/OrderPaymentFlowTest.php) and the auth/profile tests under [tests/Feature](file:///c:/xampp/htdocs/rice-system/tests/Feature).
+- Do this near the end, because tests change a lot while the app is still being renamed.
+
+**Step 8: Cleanup Old Rice-Specific Code**
+- Remove any leftover `rice` wording, labels, routes, and old files that no longer belong to the new system.
+- Especially check the old duplicate file [rice/orders/index.blade.php](file:///c:/xampp/htdocs/rice-system/resources/views/rice/orders/index.blade.php), which looks like leftover structure and may not belong in the final version.
+
+**Practical Checklist**
+- Rename tables and fields.
+- Rename models and relationships.
+- Rewrite controller logic.
+- Rename routes and menu links.
+- Replace page text and forms.
+- Update dashboard cards and reports.
+- Add/remove auth roles if needed.
+- Rewrite tests.
+- Delete unused old files.
+
+**Recommended Real Working Order**
+- `1.` Migrations
+- `2.` Models
+- `3.` Controllers
+- `4.` Routes
+- `5.` Layout/navigation
+- `6.` Feature views/forms
+- `7.` Auth/roles
+- `8.` Tests
+- `9.` Cleanup/refactor
+
+**If You Want**
+- I can make you a `project conversion checklist` specifically for your next target system, for example: `rice system -> inventory system`, `rice system -> POS`, or `rice system -> booking system`.
